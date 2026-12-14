@@ -648,13 +648,26 @@ function onNewMessageComposeHandler(event) {
     if (!concluido) { concluido = true; event.completed(); }
   }
 
+  var diag = function (txt) {
+    try {
+      Office.context.mailbox.item.notificationMessages.replaceAsync("diagnostico", {
+        type: Office.MailboxEnums.ItemNotificationMessageType.InformationalMessage,
+        message: ("Assinaturas (teste): " + txt).slice(0, 150), icon: "Icon.16x16", persistent: false
+      });
+    } catch (e) {}
+  };
+  diag("add-in acionado, montando assinatura...");
+  setTimeout(concluir, 20000);
+
   try {
     var item = Office.context.mailbox.item;
 
     var aplicar = function (pessoa, tipo) {
       var html = montarAssinatura(pessoa, tipo, new Date());
       var inserir = function () {
-        item.body.setSignatureAsync(html, { coercionType: Office.CoercionType.Html }, function () {
+        item.body.setSignatureAsync(html, { coercionType: Office.CoercionType.Html }, function (r) {
+          if (r && r.status === Office.AsyncResultStatus.Failed) diag("erro ao inserir: " + (r.error && (r.error.code + " " + r.error.message)));
+          else diag("assinatura inserida.");
           if (tipo === "completa" && devePerguntar(pessoa)) perguntarComplementos(item, concluir);
           else concluir();
         });
@@ -678,10 +691,11 @@ function onNewMessageComposeHandler(event) {
 
     descobrirTipo(function (tipo) {
       obterPessoa(item).then(function (pessoa) {
-        try { aplicar(pessoa, tipo); } catch (e) { concluir(); }
-      }, function () { concluir(); });
+        try { aplicar(pessoa, tipo); } catch (e) { diag("erro ao montar: " + (e && e.message)); concluir(); }
+      }, function (e) { diag("erro nos dados: " + (e && e.message)); concluir(); });
     });
   } catch (e) {
+    diag("erro: " + (e && e.message));
     concluir();
   }
 }
