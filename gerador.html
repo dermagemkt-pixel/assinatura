@@ -1539,11 +1539,15 @@ if (typeof module !== "undefined" && module.exports) {
     var qualModelo = mod.exports.modeloDa(p);
     simAtualizarBarra();
     // Na prévia, imagens do site publicado são lidas da pasta site/ ao lado do gerador.
+    // Quando o próprio gerador está no site (GitHub), as imagens já estão na mesma pasta.
     var h = host();
+    var pasta = (h && location.href.indexOf(h + "/") === 0) ? "" : "site/";
+    var simIco = document.querySelector("#simAviso img");
+    if (simIco) simIco.src = pasta + "assets/icon-16.png";
     $("assinatura").querySelectorAll("img").forEach(function (img) {
       var src = img.getAttribute("src") || "";
-      if (h && src.indexOf(h + "/") === 0) img.src = "site/" + src.slice(h.length + 1);
-      else if (src.indexOf("./assets/") === 0) img.src = "site/" + src.slice(2);
+      if (h && src.indexOf(h + "/") === 0) img.src = pasta + src.slice(h.length + 1);
+      else if (src.indexOf("./assets/") === 0) img.src = pasta + src.slice(2);
     });
     var vig = mod.exports.comModelo(qualModelo, function () { return mod.exports.campanhaVigente(dia); });
     if (bnImg && $("bnPrevia").checked && (bnPara === "pharmage") === (qualModelo === "pharmage")) vig = { nome: "banner montado (ainda não publicado)" };
