@@ -1168,7 +1168,7 @@ if (typeof module !== "undefined" && module.exports) {
       $("mostrarEmail").checked = !!salvo.mostrarEmail;
       $("phAtivo").checked = salvo.phAtivo !== false;
       if (!salvo.servicoImagens) $("servicoImagens").value = "https://assinatura.dermage-mkt.workers.dev";
-      if (!salvo.clientId) { $("clientId").value = "a2a184c1-cf07-493e-857f-5c509bfc694f"; $("usarDiretorio").checked = true; }
+      if (!salvo.clientId) { $("clientId").value = "a2a184c1-cf07-493e-857f-5c509bfc694f"; }
       // o site mudou da conta ahhlisson para a conta da Dermage
       if (/ahhlisson\.github\.io/i.test($("host").value)) $("host").value = "https://dermagemkt-pixel.github.io/assinatura";
       if ($("empresa").value === "Sua Empresa") { $("empresa").value = "Dermage"; $("cor").value = "#FF881B"; if (!$("site").value) $("site").value = "dermage.com.br"; }
