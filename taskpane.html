@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assinaturas</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="launchevent.js"></script>
+  <style>
+    @font-face { font-family: "Suncoast HUM"; src: url(assets/fontes/suncoasthum-regular.ttf); font-weight: 400; }
+    @font-face { font-family: "Suncoast HUM"; src: url(assets/fontes/suncoasthum-medium.otf); font-weight: 500; }
+    @font-face { font-family: "Suncoast HUM"; src: url(assets/fontes/suncoasthum-semibold.ttf); font-weight: 600; }
+    :root { --o: #FF881B; --ink: #4B4B4D; --apoio: #78787A; --mut: #6F6F6F; --line: #E6E6E6; --soft: #F4F4F4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0 0 24px; background: #F3F3F3; color: var(--ink); font: 15px/1.5 "Suncoast HUM", "Segoe UI", system-ui, sans-serif; }
+    .top { background: var(--o); color: #fff; padding: 14px 16px; font-size: 17px; font-weight: 500; }
+    .wrap { padding: 12px; }
+    .pan { background: #fff; border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+    h1 { font-size: 20px; line-height: 24px; font-weight: 500; margin: 0 0 4px; }
+    h2 { font-size: 17px; font-weight: 400; margin: 0 0 2px; }
+    p { margin: 0 0 10px; color: var(--apoio); font-size: 14px; }
+    .kicker { color: var(--o); font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+    label { display: block; font-size: 13px; font-weight: 500; color: var(--mut); margin: 10px 0 4px; }
+    input, select { width: 100%; min-height: 40px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; }
+    input:focus, select:focus { outline: none; border-color: var(--o); }
+    .linha { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+    .cont { font-size: 12px; color: var(--mut); text-align: right; margin-top: 2px; }
+    .op { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
+    .op:first-of-type { border-top: 0; padding-top: 0; margin-top: 4px; }
+    .check { display: flex; gap: 8px; align-items: center; font-weight: 400; color: var(--apoio); margin-top: 12px; }
+    .check input { width: auto; min-height: 0; }
+    button { width: 100%; min-height: 44px; padding: 10px 16px; border: 1.5px solid var(--o); border-radius: 999px; background: transparent; color: var(--o); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    button.f { background: var(--o); color: #fff; }
+    button.link { border: 0; min-height: 0; padding: 4px 0; width: auto; font-size: 14px; }
+    button:disabled { opacity: .5; cursor: default; }
+    .status { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: 13px; color: var(--ink); }
+    .status.ok { background: #E7F4EC; color: #14532D; }
+    .status.erro { background: #FDECEA; color: #7F1D1D; }
+    .previa { border-radius: 14px; background: #fff; border: 1.5px solid var(--line); padding: 14px; overflow-x: auto; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 0; }
+    table.dados td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    table.dados td:first-child { color: var(--mut); width: 38%; }
+    .vazio { color: #b45309; }
+    .origem { font-size: 11px; color: var(--mut); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="top">Assinaturas</div>
+  <div class="wrap">
+
+    <section class="pan" id="painelComplementos">
+      <p class="kicker">Sua assinatura</p>
+      <h1>Está faltando algo?</h1>
+      <p>Complete sua assinatura. Tudo entra no padrão da empresa e fica salvo na sua conta.</p>
+
+      <div class="op">
+        <h2>Acrescente algo</h2>
+        <p>Seu cargo em outro idioma ou outro cargo que você atua. Aparece logo abaixo do seu cargo.</p>
+        <input id="info" type="text" maxlength="50" placeholder="Ex.: cargo em outro idioma ou outro cargo que atuo">
+        <div class="cont"><span id="infoN">0</span>/50</div>
+      </div>
+
+      <div class="op">
+        <h2>Mais um contato</h2>
+        <p>Até dois contatos além dos seus telefones.</p>
+        <div id="contatos"></div>
+        <button id="addContato" class="link" type="button">+ Adicionar contato</button>
+      </div>
+
+      <div class="op">
+        <h2>Aviso específico</h2>
+        <p>Um recado curto que aparece num quadrinho cinza, como férias ou mudança de telefone.</p>
+        <input id="aviso" type="text" maxlength="90" placeholder="Ex.: De férias até 15/01. Fale com joao@dermage.com.br">
+        <div class="cont"><span id="avisoN">0</span>/90</div>
+        <label for="avisoAte">Mostrar até <span style="font-weight:400">(vazio = até eu tirar)</span></label>
+        <input id="avisoAte" type="date">
+      </div>
+
+      <h2 style="margin-top:16px">Prévia</h2>
+      <div class="previa" id="previaComp"></div>
+
+      <button id="salvar" class="f" type="button">Confirmar e salvar</button>
+      <button id="limpar" type="button">Limpar complementos</button>
+      <label class="check"><input id="naoPerguntar" type="checkbox"> Não perguntar mais "Está faltando algo?"</label>
+      <div id="statusComp" class="status" hidden></div>
+    </section>
+
+    <section class="pan" id="painelDiretorio" hidden>
+      <p class="kicker">Diretório da empresa</p>
+      <h2>Seus dados do Microsoft 365</h2>
+      <p>Autorize uma vez para a assinatura usar seu cargo e telefones do diretório.</p>
+      <button id="entrar" type="button" disabled>Entrar e autorizar</button>
+      <div id="status" class="status">Carregando…</div>
+      <table class="dados" id="tabela"></table>
+    </section>
+
+  </div>
+  <script src="taskpane.js"></script>
+</body>
+</html>
