@@ -29,13 +29,14 @@
   header p { margin: 0; color: var(--muted); max-width: 720px; }
   main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .pub details { margin-top: 12px; } .pub summary { cursor: pointer; font-size: 14px; color: var(--muted); }
   section { background: var(--card); border-radius: 24px; padding: 22px 22px 24px; margin-bottom: 16px; }
   h2 { font-size: 19px; font-weight: 400; margin: 0 0 4px; display: flex; gap: 10px; align-items: center; }
   h2 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 13px; }
   .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
   label .opt { font-weight: 400; color: var(--muted); }
-  input[type=text], input[type=url], input[type=date], textarea, select {
+  input[type=text], input[type=url], input[type=password], input[type=date], textarea, select {
     width: 100%; min-height: 44px; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
   textarea { min-height: 70px; resize: vertical; }
   textarea.csv { min-height: 150px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
@@ -227,7 +228,8 @@
       <canvas id="bnCanvas" width="800" height="200" style="display:block;width:100%;height:auto;border-radius:12px;background:var(--field)"></canvas>
       <div class="actions" style="margin-top:12px">
         <label class="btn" style="margin:0">Escolher foto<input id="bnFoto" type="file" accept="image/*" hidden></label>
-        <button id="bnBaixar" class="primary" type="button">Baixar banner (PNG)</button>
+        <button id="bnPublicar" class="primary" type="button">Publicar banner no site</button>
+        <button id="bnBaixar" type="button">Baixar PNG</button>
       </div>
       <div class="row">
         <div><label for="bnSelo">Selo <span class="opt">(texto pequeno em cima)</span></label><input id="bnSelo" type="text" value="Campanha de verão"></div>
@@ -246,6 +248,7 @@
       </div>
       <label for="bnZoom">Zoom da foto</label><input id="bnZoom" type="range" min="100" max="250" value="100" style="min-height:0;padding:0">
       <label class="check"><input id="bnPrevia" type="checkbox" checked> Mostrar este banner na prévia da assinatura</label>
+      <div id="bnStatus" class="status"></div>
     </section>
 
     <section>
@@ -311,7 +314,19 @@
     </section>
 
     <section>
-      <h2><span class="n">6</span>Baixar arquivos</h2>
+      <h2><span class="n">6</span>Salvar e publicar</h2>
+      <p class="hint">Manda a assinatura direto para o site do GitHub. Em poucos minutos ela vale em todos os e-mails, sem baixar nem subir arquivo.</p>
+      <div class="pub">
+        <button id="publicar" class="primary" type="button" style="width:100%">Salvar e publicar nos e-mails</button>
+        <div id="pubStatus" class="status"></div>
+        <details id="pubConfig">
+          <summary>Chave do GitHub <span id="pubChaveOk" class="opt"></span></summary>
+          <p class="hint" style="margin-top:8px">Só precisa colar uma vez neste computador. Para criar: no GitHub da Dermage, <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</b>. Em <b>Repository access</b>, escolha <b>Only select repositories → assinatura</b>; em <b>Permissions → Contents</b>, escolha <b>Read and write</b>. Gere e cole aqui.</p>
+          <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_…">
+          <p class="hint">A chave fica guardada só neste navegador e só permite mexer no repositório da assinatura.</p>
+        </details>
+      </div>
+      <h3 style="font-weight:400;font-size:17px;margin:22px 0 6px">Baixar arquivos</h3>
       <p class="hint">Coloque o <code>launchevent.js</code> na pasta do site (substituindo o antigo). O <code>manifest.xml</code> vai para o Centro de administração do Microsoft 365.</p>
       <div class="dl-list">
         <div class="dl"><div><b>launchevent.js</b><span>Assinaturas e lista de funcionários. Baixe de novo sempre que algo mudar.</span></div><button id="dlJs" class="primary" type="button">Baixar</button></div>
@@ -1763,6 +1778,92 @@ if (typeof module !== "undefined" && module.exports) {
     Promise.all(["500", "600"].map(function (w) { return document.fonts.load(w + " 20px 'Suncoast HUM'"); })).then(bnDesenhar, bnDesenhar);
   }
   bnDesenhar();
+
+  /* ---------- Publicar direto no GitHub ---------- */
+  var CHAVE_TOKEN = "assinaturas-gh-token";
+  function lerToken() { try { return localStorage.getItem(CHAVE_TOKEN) || ""; } catch (e) { return ""; } }
+  function repoDoSite() {
+    var m = host().match(/^https:\/\/([a-z0-9-]+)\.github\.io\/([^\/]+)/i);
+    return m ? { dono: m[1], repo: m[2] } : null;
+  }
+  function base64Bytes(bytes) {
+    var bin = "", passo = 0x8000;
+    for (var i = 0; i < bytes.length; i += passo) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + passo));
+    return btoa(bin);
+  }
+  function enviarArquivo(caminho, bytes, mensagem) {
+    var r = repoDoSite(), tk = lerToken();
+    if (!r) return Promise.reject(new Error("O endereço do site (seção 1) precisa ser do GitHub Pages, como https://dermagemkt-pixel.github.io/assinatura."));
+    if (!tk) return Promise.reject(new Error("Cole a chave do GitHub (logo abaixo do botão) para publicar."));
+    var url = "https://api.github.com/repos/" + r.dono + "/" + r.repo + "/contents/" + caminho;
+    var cab = { "Authorization": "Bearer " + tk, "Accept": "application/vnd.github+json" };
+    var erro = function (resp) {
+      if (resp.status === 401) return new Error("A chave do GitHub não foi aceita. Confira se copiou inteira ou gere outra.");
+      if (resp.status === 403 || resp.status === 404) return new Error("A chave não tem permissão no repositório " + r.repo + ". Na criação, escolha esse repositório e Contents: Read and write.");
+      return new Error("O GitHub respondeu com erro " + resp.status + ". Tente de novo.");
+    };
+    return fetch(url + "?ref=main&t=" + Date.now(), { headers: cab, cache: "no-store" }).then(function (resp) {
+      if (resp.status === 404) return null;
+      if (!resp.ok) throw erro(resp);
+      return resp.json();
+    }).then(function (atual) {
+      var corpo = { message: mensagem, content: base64Bytes(bytes), branch: "main" };
+      if (atual && atual.sha) corpo.sha = atual.sha;
+      return fetch(url, { method: "PUT", headers: cab, body: JSON.stringify(corpo) });
+    }).then(function (resp) {
+      if (!resp.ok) throw erro(resp);
+      return resp.json();
+    });
+  }
+  function marcarChave() {
+    var tem = !!lerToken();
+    $("pubChaveOk").textContent = tem ? "(guardada neste navegador)" : "(falta colar)";
+    $("pubConfig").open = !tem;
+  }
+  $("ghToken").value = lerToken();
+  $("ghToken").addEventListener("input", function () {
+    try { localStorage.setItem(CHAVE_TOKEN, this.value.trim()); } catch (e) {}
+    marcarChave();
+  });
+  marcarChave();
+
+  $("publicar").addEventListener("click", function () {
+    var b = this, st = $("pubStatus");
+    salvar(); processarFuncionarios();
+    b.disabled = true; st.className = "status"; st.textContent = "Publicando…";
+    gerarJsCompleto().then(function (js) {
+      return enviarArquivo("launchevent.js", new TextEncoder().encode(js), "Assinatura atualizada pelo gerador");
+    }).then(function () {
+      var h = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      st.className = "status ok";
+      st.textContent = "Publicado às " + h + ". Em até 10 minutos vale nos e-mails novos (o Outlook aberto pode precisar ser reiniciado).";
+    }, function (e) {
+      st.className = "status warn"; st.textContent = e.message;
+      if (!lerToken()) $("pubConfig").open = true;
+    }).then(function () { b.disabled = false; });
+  });
+
+  $("bnPublicar").addEventListener("click", function () {
+    var b = this, st = $("bnStatus");
+    var nome = ($("bnTitulo").value || "campanha").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "campanha";
+    if (bnPara === "pharmage") nome = "pharmage-campanha";
+    nome += ".png";
+    b.disabled = true; st.className = "status"; st.textContent = "Enviando o banner…";
+    $("bnCanvas").toBlob(function (blob) {
+      blob.arrayBuffer().then(function (buf) {
+        return enviarArquivo("assets/campanhas/" + nome, new Uint8Array(buf), "Banner " + nome);
+      }).then(function () {
+        st.className = "status ok";
+        if (bnPara === "pharmage") {
+          $("phImagem").value = nome; tudo();
+          st.textContent = "Banner da Pharmage enviado (" + nome + "). Agora clique em \"Salvar e publicar nos e-mails\".";
+        } else {
+          st.textContent = "Banner enviado como " + nome + ". Coloque esse nome no campo Imagem da campanha (seção 3) e clique em \"Salvar e publicar nos e-mails\".";
+        }
+      }, function (e) { st.className = "status warn"; st.textContent = e.message; })
+      .then(function () { b.disabled = false; });
+    }, "image/png");
+  });
 
   window.__gerador = { gerarJs: gerarJs, gerarJsCompleto: gerarJsCompleto, gerarManifest: gerarManifest, gerarWellKnown: gerarWellKnown };
 })();
