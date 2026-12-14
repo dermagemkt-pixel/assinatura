@@ -1184,7 +1184,7 @@ if (typeof module !== "undefined" && module.exports) {
       if (salvo.bImagem && !campanhas.length) campanhas.push({ nome: "Campanha", imagem: salvo.bImagem, link: salvo.bLink || "", inicio: salvo.bInicio || "", fim: salvo.bFim || "" });
       $("usarDiretorio").checked = !!salvo.usarDiretorio;
     }
-    if (!$("guid").value) $("guid").value = novoGuid();
+    if (!$("guid").value) { $("guid").value = "fbee16df-9ebf-4c0b-8536-25ab2ae5039a"; if (!$("versao").value || $("versao").value === "1.0.0.0") $("versao").value = "1.0.0.1"; }
     if (!$("csv").value) $("csv").value = EXEMPLO;
     if (!salvo) {
       $("empresa").value = "Dermage";
