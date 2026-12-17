@@ -148,7 +148,13 @@ var CONFIG = {
       "inicio": "",
       "fim": ""
     }
-  ]
+  ],
+  "campanhaPadrao": {
+    "nome": "Padrão",
+    "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/protecao-para-seu-verao.png",
+    "link": "",
+    "alt": "Dermage"
+  }
 };
 var FUNCIONARIOS = {
   "ana.souza@suaempresa.com.br": {
