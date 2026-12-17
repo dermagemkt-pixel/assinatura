@@ -87,7 +87,7 @@ var CONFIG = {
   "larguraLogo": 118,
   "site": "dermage.com.br",
   "telefoneGeral": "",
-  "endereco": "Praia de Botafogo, 440 | 4º andar | Botafogo | Rio de Janeiro | RJ | Brasil",
+  "endereco": "Praia de Botafogo, 440, 4º andar – Botafogo, Rio de Janeiro – RJ",
   "linkedin": "https://www.linkedin.com/company/dermage/",
   "instagram": "https://www.instagram.com/dermagebrasil",
   "tiktok": "https://www.tiktok.com/@dermagebrasil",
