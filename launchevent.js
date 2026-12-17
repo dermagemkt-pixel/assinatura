@@ -142,7 +142,7 @@ var CONFIG = {
   "campanhas": [
     {
       "nome": "Campanha de exemplo",
-      "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/exemplo-campanha.png",
+      "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/protecao-para-seu-verao.png",
       "link": "dermage.com.br",
       "alt": "Campanha de exemplo",
       "inicio": "",
