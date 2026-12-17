@@ -106,12 +106,12 @@ var CONFIG = {
   "modelos": {
     "pharmage": {
       "empresa": "Pharmage",
-      "endereco": "Rua Corrêa Dutra, 105 – Catete, Rio de Janeiro – RJ",
       "cor": "#FF881B",
       "logo": "https://dermagemkt-pixel.github.io/assinatura/assets/pharmage.png",
       "logoTexto": "",
       "larguraLogo": 150,
       "site": "",
+      "endereco": "Rua Corrêa Dutra, 105 – Catete, Rio de Janeiro – RJ",
       "instagram": "",
       "tiktok": "",
       "linkedin": "",
