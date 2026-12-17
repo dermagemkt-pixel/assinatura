@@ -118,7 +118,7 @@ var CONFIG = {
       "campanhas": [],
       "campanhaPadrao": {
         "nome": "Pharmage",
-        "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/pharmage-campanha.png",
+        "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/pharmage-campanha.png?v=6b2430f2",
         "link": "",
         "alt": "Pharmage"
       }
@@ -142,7 +142,7 @@ var CONFIG = {
   "campanhas": [
     {
       "nome": "Campanha de exemplo",
-      "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/protecao-para-seu-verao.png",
+      "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/protecao-para-seu-verao.png?v=6b2430f2",
       "link": "dermage.com.br",
       "alt": "Campanha de exemplo",
       "inicio": "",
@@ -151,7 +151,7 @@ var CONFIG = {
   ],
   "campanhaPadrao": {
     "nome": "Padrão",
-    "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/protecao-para-seu-verao.png",
+    "imagem": "https://dermagemkt-pixel.github.io/assinatura/assets/campanhas/protecao-para-seu-verao.png?v=6b2430f2",
     "link": "",
     "alt": "Dermage"
   }

@@ -1330,11 +1330,19 @@ if (typeof module !== "undefined" && module.exports) {
   var campanhas = [];
 
   // Aceita um endereço completo ou só o nome do arquivo em assets/campanhas do site.
+  // Cada envio de banner ganha uma versão no endereço (?v=…), para o navegador,
+  // o GitHub e o Outlook não mostrarem a cópia antiga guardada em cache.
+  var CHAVE_VERSOES = "assinaturas-versoes-imagens";
+  function versoesImagens() { try { return JSON.parse(localStorage.getItem(CHAVE_VERSOES) || "{}"); } catch (e) { return {}; } }
+  function marcarVersao(nome) {
+    var v = versoesImagens(); v[nome] = Date.now().toString(36);
+    try { localStorage.setItem(CHAVE_VERSOES, JSON.stringify(v)); } catch (e) {}
+  }
   function urlImagem(v) {
     v = String(v || "").trim();
     if (!v || /^https?:\/\//i.test(v)) return v;
-    var h = host();
-    return (h ? h : ".") + "/assets/campanhas/" + v.replace(/^\/+/, "");
+    var h = host(), nome = v.replace(/^\/+/, ""), ver = versoesImagens()[nome];
+    return (h ? h : ".") + "/assets/campanhas/" + nome + (ver ? "?v=" + ver : "");
   }
 
   function hojeISO() {
@@ -1863,10 +1871,14 @@ if (typeof module !== "undefined" && module.exports) {
       blob.arrayBuffer().then(function (buf) {
         return enviarArquivo("assets/campanhas/" + nome, new Uint8Array(buf), "Banner " + nome);
       }).then(function () {
+        marcarVersao(nome);
         st.className = "status ok";
-        if (bnPara === "pharmage") {
-          $("phImagem").value = nome; tudo();
-          st.textContent = "Banner da Pharmage enviado (" + nome + "). Agora clique em \"Salvar e publicar nos e-mails\".";
+        if (bnPara === "pharmage") $("phImagem").value = nome;
+        tudo();
+        var emUso = JSON.stringify(config()).indexOf("/campanhas/" + nome) >= 0;
+        if (emUso) {
+          st.textContent = "Banner enviado (" + nome + "). Publicando a assinatura com ele…";
+          $("publicar").click();
         } else {
           st.textContent = "Banner enviado como " + nome + ". Coloque esse nome no campo Imagem da campanha (seção 3) e clique em \"Salvar e publicar nos e-mails\".";
         }
