@@ -106,6 +106,7 @@ var CONFIG = {
   "modelos": {
     "pharmage": {
       "empresa": "Pharmage",
+      "endereco": "Rua Corrêa Dutra, 105 – Catete, Rio de Janeiro – RJ",
       "cor": "#FF881B",
       "logo": "",
       "logoTexto": "Pharmage",

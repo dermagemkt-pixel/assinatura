@@ -268,6 +268,8 @@
         </div>
         <label for="phSite">Site</label>
         <input id="phSite" type="text" placeholder="www.pharmage.com.br">
+        <label for="phEndereco">Endereço <span class="opt">(vazio = o mesmo da Dermage)</span></label>
+        <input id="phEndereco" type="text" value="Rua Corrêa Dutra, 105 – Catete, Rio de Janeiro – RJ" placeholder="Rua, número – bairro, cidade – UF">
         <div class="row">
           <div><label for="phInstagram">Instagram</label><input id="phInstagram" type="text" placeholder="@perfil"></div>
           <div><label for="phTiktok">TikTok</label><input id="phTiktok" type="text" placeholder="@perfil"></div>
@@ -1154,7 +1156,7 @@ if (typeof module !== "undefined" && module.exports) {
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var CAMPOS = ["host", "guid", "versao", "empresa", "cor", "logo", "larguraLogo", "site", "telefoneGeral", "endereco", "linkedin", "instagram", "tiktok", "aviso", "phPalavras", "phNome", "phCor", "phLogo", "phLarguraLogo", "phSite", "phInstagram", "phTiktok", "phLinkedin", "phCampanha", "phImagem", "phLink", "grupoTexto", "grupoNome", "grupoLogo", "grupoAltura", "padraoImagem", "padraoLink", "larguraCampanha", "csv", "clientId", "servicoImagens", "textoComoImagem"];
+  var CAMPOS = ["host", "guid", "versao", "empresa", "cor", "logo", "larguraLogo", "site", "telefoneGeral", "endereco", "linkedin", "instagram", "tiktok", "aviso", "phPalavras", "phNome", "phCor", "phLogo", "phLarguraLogo", "phSite", "phEndereco", "phInstagram", "phTiktok", "phLinkedin", "phCampanha", "phImagem", "phLink", "grupoTexto", "grupoNome", "grupoLogo", "grupoAltura", "padraoImagem", "padraoLink", "larguraCampanha", "csv", "clientId", "servicoImagens", "textoComoImagem"];
   var CHAVE = "gerador-assinaturas-v1";
   var EXEMPLO = "email;nome;cargo;departamento;telefone;celular;divisão\n" +
     "ana.souza@suaempresa.com.br;Ana Paula de Souza;Gerente de Marketing;Marketing;(21) 3000-0001;(21) 99999-0001;Dermage\n" +
@@ -1189,6 +1191,7 @@ if (typeof module !== "undefined" && module.exports) {
       if ($("empresa").value === "Sua Empresa") { $("empresa").value = "Dermage"; $("cor").value = "#FF881B"; if (!$("site").value) $("site").value = "dermage.com.br"; }
       $("phGrupo").checked = salvo.phGrupo !== false;
       if ($("endereco").value === "Praia de Botafogo, 440 | 4º andar | Botafogo | Rio de Janeiro | RJ | Brasil") $("endereco").value = "Praia de Botafogo, 440, 4º andar – Botafogo, Rio de Janeiro – RJ";
+      if (!salvo.phEnderecoV1 && !$("phEndereco").value) $("phEndereco").value = "Rua Corrêa Dutra, 105 – Catete, Rio de Janeiro – RJ";
       if (!salvo.enderecoV1 && !$("endereco").value) $("endereco").value = "Praia de Botafogo, 440, 4º andar – Botafogo, Rio de Janeiro – RJ";
       if (!salvo.phBannerV2) { $("phCampanha").value = "propria"; if (!$("phImagem").value) $("phImagem").value = "pharmage-campanha.png"; }
       if (!salvo.instagram) $("instagram").value = "@dermagebrasil";
@@ -1228,6 +1231,7 @@ if (typeof module !== "undefined" && module.exports) {
     d.phGrupo = $("phGrupo").checked;
     d.phBannerV2 = true;
     d.enderecoV1 = true;
+    d.phEnderecoV1 = true;
     d.perguntar = $("perguntar").checked;
     d.avisoV2 = true;
     d.campanhaResp = $("campanhaResp").checked;
@@ -1411,6 +1415,7 @@ if (typeof module !== "undefined" && module.exports) {
         logoTexto: phLogo ? "" : ($("phNome").value.trim() || "Pharmage"),
         larguraLogo: parseInt($("phLarguraLogo").value, 10) || 118,
         site: $("phSite").value.trim(),
+        endereco: $("phEndereco").value.trim() || undefined,
         instagram: perfilRede($("phInstagram").value, "https://www.instagram.com/"),
         tiktok: perfilRede($("phTiktok").value, "https://www.tiktok.com/@"),
         linkedin: perfilRede($("phLinkedin").value, "https://www.linkedin.com/company/")
